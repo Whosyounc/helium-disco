@@ -837,6 +837,7 @@
     .inst-name { font-family: var(--font-mono); font-size: 10px; font-weight: 600; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
     .sample-pill { font-family: var(--font-mono); font-size: 8px; padding: 1px 5px; border-radius: 3px; background: rgba(190, 242, 100, 0.18); color: var(--accent-lime); }
     .sample-pill.loading { background: rgba(253, 224, 71, 0.18); color: var(--accent-yellow); }
+    .sample-pill.synth { background: rgba(56, 189, 248, 0.16); color: var(--accent-cyan); border-color: rgba(56, 189, 248, 0.45); }
     .mute-btn { padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.14); background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 8.5px; cursor: pointer; }
     .mute-btn.muted { background: rgba(251, 113, 133, 0.2); color: var(--accent-crimson); border-color: rgba(251, 113, 133, 0.5); }
     .inst-select { background: #141024; color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; padding: 4px 20px 4px 7px; font-family: var(--font-mono); font-size: 9.5px; outline: none; max-width: 186px; }
@@ -1042,6 +1043,7 @@
     <button class="preset-btn" data-preset="ambient_pad">Ambient</button>
     <button class="preset-btn" data-preset="soul_rhodes">Neo-Soul</button>
     <button class="preset-btn" data-preset="house_groove">House</button>
+    <button class="preset-btn" data-preset="daft_touch">French Touch</button>
     <button class="preset-btn" data-preset="disco_dm">Funk / Disco</button>
   </nav>
 
@@ -1133,10 +1135,19 @@
         <section>
           <div class="section-head">
             <span class="section-title">Master Output</span>
-            <span id="master-vol-readout" class="section-badge">-4 dB</span>
+            <span id="master-vol-readout" class="section-badge">-2 dB</span>
           </div>
           <div class="slider-row">
-            <input id="master-vol-slider" class="hw-slider" type="range" min="-30" max="0" step="1" value="-4" aria-label="Master output volume" />
+            <input id="master-vol-slider" class="hw-slider" type="range" min="-30" max="0" step="1" value="-2" aria-label="Master output volume" />
+          </div>
+        </section>
+        <section>
+          <div class="section-head">
+            <span class="section-title">Bass Boost</span>
+            <span id="bass-boost-readout" class="section-badge">+4 dB</span>
+          </div>
+          <div class="slider-row">
+            <input id="bass-boost-slider" class="hw-slider" type="range" min="0" max="10" step="1" value="4" aria-label="Bass boost gain" />
           </div>
         </section>
         <section>
@@ -1222,6 +1233,9 @@
 
     const INSTRUMENT_CATALOG = {
       lead: [
+        { id: 'daft_lead', label: 'French Touch Saw (Synth)', kind: 'synth' },
+        { id: 'talkbox_lead', label: 'Talkbox Lead (Synth)', kind: 'synth' },
+        { id: 'analog_pluck', label: 'Analog Pluck (Synth)', kind: 'synth' },
         { id: 'acoustic_grand_piano', label: 'Grand Piano', gm: 'acoustic_grand_piano', notes: ANCHOR_NOTES_KEYS },
         { id: 'electric_piano_1', label: 'Electric Piano (Rhodes)', gm: 'electric_piano_1', notes: ANCHOR_NOTES_KEYS },
         { id: 'drawbar_organ', label: 'Rotary Organ (B3)', gm: 'drawbar_organ', notes: ANCHOR_NOTES_KEYS, leslie: true },
@@ -1232,6 +1246,9 @@
         { id: 'trumpet', label: 'Brass Trumpet', gm: 'trumpet', notes: ANCHOR_NOTES_KEYS }
       ],
       chords: [
+        { id: 'filter_house_chords', label: 'Filtered House (Synth)', kind: 'synth' },
+        { id: 'french_pad', label: 'Warm Analog Pad (Synth)', kind: 'synth' },
+        { id: 'synth_brass', label: 'Analog Synth Brass (Synth)', kind: 'synth' },
         { id: 'electric_piano_1', label: 'Electric Piano (Rhodes)', gm: 'electric_piano_1', notes: ANCHOR_NOTES_KEYS, tremolo: true },
         { id: 'electric_piano_2', label: 'Wurlitzer EP', gm: 'electric_piano_2', notes: ANCHOR_NOTES_KEYS, tremolo: true },
         { id: 'drawbar_organ', label: 'Rotary Organ (B3)', gm: 'drawbar_organ', notes: ANCHOR_NOTES_KEYS, leslie: true },
@@ -1241,6 +1258,9 @@
         { id: 'clavinet', label: 'Clavinet', gm: 'clavinet', notes: ANCHOR_NOTES_KEYS }
       ],
       bass: [
+        { id: 'daft_bass', label: 'French Touch Acid (Synth)', kind: 'synth' },
+        { id: 'sub_bass', label: 'Heavy 808 Sub (Synth)', kind: 'synth' },
+        { id: 'moog_bass', label: 'Analog Moog (Synth)', kind: 'synth' },
         { id: 'slap_bass_1', label: 'Slap Bass', gm: 'slap_bass_1', notes: ANCHOR_NOTES_BASS },
         { id: 'slap_bass_2', label: 'Slap Bass Bright', gm: 'slap_bass_2', notes: ANCHOR_NOTES_BASS },
         { id: 'electric_bass_finger', label: 'Finger Bass', gm: 'electric_bass_finger', notes: ANCHOR_NOTES_BASS },
@@ -1248,6 +1268,8 @@
         { id: 'acoustic_bass', label: 'Upright Bass', gm: 'acoustic_bass', notes: ANCHOR_NOTES_BASS }
       ],
       rhythm: [
+        { id: 'arp_synth', label: 'Discovery Arp (Synth)', kind: 'synth' },
+        { id: 'vocoder_chop', label: 'Vocoder Stabs (Synth)', kind: 'synth' },
         { id: 'vibraphone', label: 'Vibraphone Arp', gm: 'vibraphone', notes: ANCHOR_NOTES_KEYS },
         { id: 'electric_guitar_muted', label: 'Muted Guitar', gm: 'electric_guitar_muted', notes: ANCHOR_NOTES_KEYS },
         { id: 'clavinet', label: 'Clavinet', gm: 'clavinet', notes: ANCHOR_NOTES_KEYS },
@@ -1314,7 +1336,7 @@
         fx: { filterCutoff: 10000, filterResonance: 0.8, reverbWet: 0.24, delayWet: 0.1, swing: 0.0, distortion: 0.0 },
         instruments: {
           chords: { preset: 'acoustic_grand_piano', volume: 0.82, muted: false },
-          bass: { preset: 'electric_bass_finger', volume: 0.86, muted: false },
+          bass: { preset: 'electric_bass_finger', volume: 1.0, muted: false },
           lead: { preset: 'electric_piano_1', volume: 0.68, muted: false },
           rhythm: { preset: 'vibraphone', volume: 0.52, muted: false },
           drums: { volume: 0.88, muted: false }
@@ -1445,6 +1467,44 @@
         bassLine: ['A2', '', 'A2', 'G2', 'F2', '', 'F2', 'E2', 'C2', '', 'C2', 'E2', 'G2', '', 'G2', 'B2'],
         rhythmEnabled: true,
         rhythmPattern: 'chord',
+        drums: {
+          kick:  [2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0],
+          snare: [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0],
+          hihat: [0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0],
+          tamb:  [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]
+        }
+      },
+
+      daft_touch: {
+        summary: 'French Touch 122 BPM groove: loud acid synth bass, filtered house chord stabs, sawtooth lead hook, Discovery sparkle arp & TR-909 drums.',
+        heard: 'Daft Punk French Touch synths with loud fat bass at 122 bpm',
+        action: 'compose.set_style',
+        bpm: 122,
+        musicalKey: 'A minor',
+        scale: 'minor',
+        mood: 'french touch',
+        leslieSpeed: 'slow',
+        drumKit: 'club_909',
+        visualPalette: { top: '#be185d', mid: '#312e81', bottom: '#020617', runway: '#22d3ee', chords: '#fde047', melody: '#f472b6', arp: '#38bdf8' },
+        visualEnergy: 0.96,
+        fx: { filterCutoff: 6200, filterResonance: 2.2, reverbWet: 0.24, delayWet: 0.2, swing: 0.14, distortion: 0.08 },
+        instruments: {
+          chords: { preset: 'filter_house_chords', volume: 0.72, muted: false },
+          bass: { preset: 'daft_bass', volume: 1.0, muted: false },
+          lead: { preset: 'daft_lead', volume: 0.74, muted: false },
+          rhythm: { preset: 'arp_synth', volume: 0.54, muted: false },
+          drums: { volume: 0.96, muted: false }
+        },
+        chordProgression: [
+          { symbol: 'Am7', notes: ['A3', 'C4', 'E4', 'G4'] },
+          { symbol: 'G6', notes: ['G3', 'B3', 'D4', 'E4'] },
+          { symbol: 'Fmaj7', notes: ['F3', 'A3', 'C4', 'E4'] },
+          { symbol: 'Em7', notes: ['E3', 'G3', 'B3', 'D4'] }
+        ],
+        melody: ['E5', '', 'D5', 'C5', '', 'A4', 'C5', 'E5', '', 'G5', 'E5', '', 'D5', 'C5', 'B4', ''],
+        bassLine: ['A1', '', 'A2', 'G1', 'G1', '', 'G2', 'F1', 'F1', '', 'F2', 'E1', 'E1', '', 'G1', 'A1'],
+        rhythmEnabled: true,
+        rhythmPattern: 'upDown',
         drums: {
           kick:  [2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0],
           snare: [0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0],
@@ -1691,7 +1751,7 @@
             chords: {
               type: 'object',
               properties: {
-                preset: { type: 'string', enum: ['electric_piano_1', 'electric_piano_2', 'drawbar_organ', 'string_ensemble_1', 'brass_section', 'acoustic_grand_piano', 'clavinet'] },
+                preset: { type: 'string', enum: ['filter_house_chords', 'french_pad', 'synth_brass', 'electric_piano_1', 'electric_piano_2', 'drawbar_organ', 'string_ensemble_1', 'brass_section', 'acoustic_grand_piano', 'clavinet'] },
                 volume: { type: 'number' },
                 muted: { type: 'boolean' }
               },
@@ -1700,7 +1760,7 @@
             bass: {
               type: 'object',
               properties: {
-                preset: { type: 'string', enum: ['slap_bass_1', 'slap_bass_2', 'electric_bass_finger', 'electric_bass_pick', 'acoustic_bass'] },
+                preset: { type: 'string', enum: ['daft_bass', 'sub_bass', 'moog_bass', 'slap_bass_1', 'slap_bass_2', 'electric_bass_finger', 'electric_bass_pick', 'acoustic_bass'] },
                 volume: { type: 'number' },
                 muted: { type: 'boolean' }
               },
@@ -1709,7 +1769,7 @@
             lead: {
               type: 'object',
               properties: {
-                preset: { type: 'string', enum: ['acoustic_grand_piano', 'electric_piano_1', 'drawbar_organ', 'rock_organ', 'vibraphone', 'clavinet', 'tenor_sax', 'trumpet'] },
+                preset: { type: 'string', enum: ['daft_lead', 'talkbox_lead', 'analog_pluck', 'acoustic_grand_piano', 'electric_piano_1', 'drawbar_organ', 'rock_organ', 'vibraphone', 'clavinet', 'tenor_sax', 'trumpet'] },
                 volume: { type: 'number' },
                 muted: { type: 'boolean' }
               },
@@ -1718,7 +1778,7 @@
             rhythm: {
               type: 'object',
               properties: {
-                preset: { type: 'string', enum: ['vibraphone', 'electric_guitar_muted', 'clavinet', 'marimba', 'brass_section'] },
+                preset: { type: 'string', enum: ['arp_synth', 'vocoder_chop', 'vibraphone', 'electric_guitar_muted', 'clavinet', 'marimba', 'brass_section'] },
                 volume: { type: 'number' },
                 muted: { type: 'boolean' }
               },
@@ -1772,7 +1832,8 @@
 
     const SYSTEM_INSTRUCTION = [
       'You are Gemini Helium inside 3D Composer Studio, a real-time, genre-agnostic voice music studio built on Tone.js.',
-      'Compose or edit ANY style (pop, lo-fi, ambient, hip-hop, R&B, neo-soul, jazz, classical, rock, funk, disco, house, electronic, cinematic, etc.) using sampled FluidR3 GM voices and LM-2 / TR-909 / TR-505 drums.',
+      'Compose or edit ANY style (pop, Daft Punk / French Touch, lo-fi, ambient, hip-hop, R&B, neo-soul, jazz, classical, rock, funk, disco, house, electronic, cinematic, etc.) using sampled FluidR3 GM voices, LM-2 / TR-909 / TR-505 drums, AND built-in analog synths (daft_lead, talkbox_lead, analog_pluck, filter_house_chords, french_pad, synth_brass, daft_bass, sub_bass, moog_bass, arp_synth, vocoder_chop).',
+      'Keep basslines bold and present (volume 0.9 to 1.0) unless the user asks for quiet bass. If the user asks for Daft Punk, French Touch, talkbox, acid, vocoder, or heavy 808/sub synths, choose the matching built-in synth voices.',
       'The session may start blank (key "—", empty chords, empty melody, empty bass, zeroed drums). For a full vibe, fill all fitting parts cohesively. For a single layer (e.g. "just a beat" or "add piano chords"), update only what makes sense and keep unrequested layers clean.',
       'If the user asks to reset, clear, empty, or start over from scratch, return action "studio.reset".',
       'Transcribe hummed melodies into the 16-step `melody` array (scientific pitch notation like "C4" or "" rest). Transcribe beatboxing into `drums` (`kick`, `snare`, `hihat`, `tamb`, 0=rest, 1=hit, 2=accent).',
@@ -1847,12 +1908,125 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       });
     }
 
+    function createSynthVoice(id) {
+      switch (id) {
+        case 'daft_lead': {
+          const s = new Tone.PolySynth(Tone.Synth, {
+            maxPolyphony: 6,
+            oscillator: { type: 'fatsawtooth', count: 3, spread: 24 },
+            envelope: { attack: 0.008, decay: 0.22, sustain: 0.48, release: 0.28 }
+          });
+          const f = new Tone.Filter({ type: 'lowpass', frequency: 2800, Q: 2.2 });
+          s.connect(f);
+          return { node: s, output: f, isMono: false };
+        }
+        case 'talkbox_lead': {
+          const s = new Tone.MonoSynth({
+            oscillator: { type: 'sawtooth' },
+            filter: { type: 'bandpass', frequency: 920, Q: 3.4, rolloff: -24 },
+            filterEnvelope: { attack: 0.03, decay: 0.22, sustain: 0.45, release: 0.25, baseFrequency: 480, octaves: 2.2 },
+            envelope: { attack: 0.012, decay: 0.18, sustain: 0.65, release: 0.22 }
+          });
+          return { node: s, output: s, isMono: true };
+        }
+        case 'analog_pluck': {
+          const s = new Tone.PolySynth(Tone.Synth, {
+            maxPolyphony: 8,
+            oscillator: { type: 'sawtooth' },
+            envelope: { attack: 0.004, decay: 0.18, sustain: 0.08, release: 0.22 }
+          });
+          const f = new Tone.Filter({ type: 'lowpass', frequency: 3400, Q: 1.8 });
+          s.connect(f);
+          return { node: s, output: f, isMono: false };
+        }
+        case 'filter_house_chords': {
+          const s = new Tone.PolySynth(Tone.Synth, {
+            maxPolyphony: 8,
+            oscillator: { type: 'fatsawtooth', count: 2, spread: 18 },
+            envelope: { attack: 0.012, decay: 0.35, sustain: 0.55, release: 0.42 }
+          });
+          const f = new Tone.Filter({ type: 'lowpass', frequency: 1900, Q: 2.6 });
+          s.connect(f);
+          return { node: s, output: f, isMono: false };
+        }
+        case 'french_pad': {
+          const s = new Tone.PolySynth(Tone.Synth, {
+            maxPolyphony: 8,
+            oscillator: { type: 'fatsawtooth', count: 3, spread: 30 },
+            envelope: { attack: 0.26, decay: 0.5, sustain: 0.72, release: 1.4 }
+          });
+          const f = new Tone.Filter({ type: 'lowpass', frequency: 1450, Q: 1.2 });
+          s.connect(f);
+          return { node: s, output: f, isMono: false };
+        }
+        case 'synth_brass': {
+          const s = new Tone.PolySynth(Tone.MonoSynth, {
+            maxPolyphony: 6,
+            oscillator: { type: 'sawtooth' },
+            filter: { type: 'lowpass', frequency: 2400, Q: 1.6 },
+            filterEnvelope: { attack: 0.05, decay: 0.28, sustain: 0.4, release: 0.35, baseFrequency: 320, octaves: 3.1 },
+            envelope: { attack: 0.03, decay: 0.2, sustain: 0.65, release: 0.35 }
+          });
+          return { node: s, output: s, isMono: false };
+        }
+        case 'daft_bass': {
+          const s = new Tone.MonoSynth({
+            oscillator: { type: 'fatsawtooth', count: 2, spread: 14 },
+            filter: { type: 'lowpass', frequency: 1200, Q: 4.0, rolloff: -24 },
+            filterEnvelope: { attack: 0.005, decay: 0.22, sustain: 0.34, release: 0.14, baseFrequency: 110, octaves: 3.4 },
+            envelope: { attack: 0.004, decay: 0.24, sustain: 0.72, release: 0.14 }
+          });
+          return { node: s, output: s, isMono: true };
+        }
+        case 'sub_bass': {
+          const s = new Tone.MembraneSynth({
+            pitchDecay: 0.028,
+            octaves: 2.2,
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.004, decay: 0.38, sustain: 0.55, release: 0.22 }
+          });
+          return { node: s, output: s, isMono: true };
+        }
+        case 'moog_bass': {
+          const s = new Tone.MonoSynth({
+            oscillator: { type: 'square' },
+            filter: { type: 'lowpass', frequency: 900, Q: 3.0, rolloff: -24 },
+            filterEnvelope: { attack: 0.008, decay: 0.25, sustain: 0.28, release: 0.18, baseFrequency: 95, octaves: 3.0 },
+            envelope: { attack: 0.006, decay: 0.28, sustain: 0.65, release: 0.16 }
+          });
+          return { node: s, output: s, isMono: true };
+        }
+        case 'vocoder_chop': {
+          const s = new Tone.PolySynth(Tone.Synth, {
+            maxPolyphony: 8,
+            oscillator: { type: 'square' },
+            envelope: { attack: 0.005, decay: 0.14, sustain: 0.12, release: 0.12 }
+          });
+          const f = new Tone.Filter({ type: 'bandpass', frequency: 1200, Q: 2.4 });
+          s.connect(f);
+          return { node: s, output: f, isMono: false };
+        }
+        case 'arp_synth':
+        default: {
+          const s = new Tone.PolySynth(Tone.Synth, {
+            maxPolyphony: 8,
+            oscillator: { type: 'sawtooth' },
+            envelope: { attack: 0.004, decay: 0.14, sustain: 0.12, release: 0.18 }
+          });
+          const f = new Tone.Filter({ type: 'lowpass', frequency: 3200, Q: 2.0 });
+          s.connect(f);
+          return { node: s, output: f, isMono: false };
+        }
+      }
+    }
+
     const audio = {
       initialized: false,
       masterGain: null, compressor: null, limiter: null, filter: null,
       distortion: null, delay: null, reverb: null, fft: null, waveform: null,
       leslieChorus: null, leslieTremolo: null, leslieDrive: null, epTremolo: null,
-      buses: {}, backups: {}, samplers: new Map(), activeGm: {},
+      bassDrive: null, bassEQ: null, bassBoost: null,
+      buses: {}, backups: {}, samplers: new Map(), synths: new Map(), activeGm: {},
       drumKits: new Map(), activeDrumKit: 'disco_lm2', drumBackup: {},
 
       init() {
@@ -1861,12 +2035,12 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         this.limiter = new Tone.Limiter(-1).toDestination();
         this.fft = new Tone.Analyser('fft', 64);
         this.waveform = new Tone.Analyser('waveform', 64);
-        this.compressor = new Tone.Compressor({ threshold: -15, ratio: 3.0, attack: 0.008, release: 0.14 });
+        this.compressor = new Tone.Compressor({ threshold: -14, ratio: 3.2, attack: 0.008, release: 0.14 });
         this.reverb = new Tone.Reverb({ decay: 2.2, preDelay: 0.015, wet: currentPatch.fx.reverbWet });
         this.delay = new Tone.FeedbackDelay({ delayTime: '8n.', feedback: 0.28, wet: currentPatch.fx.delayWet });
         this.distortion = new Tone.Distortion({ distortion: currentPatch.fx.distortion, wet: 0.28 });
         this.filter = new Tone.Filter({ type: 'lowpass', frequency: currentPatch.fx.filterCutoff, Q: currentPatch.fx.filterResonance });
-        this.masterGain = new Tone.Gain(Tone.dbToGain(-4));
+        this.masterGain = new Tone.Gain(Tone.dbToGain(-2));
 
         this.masterGain.connect(this.filter);
         this.filter.connect(this.distortion);
@@ -1885,6 +2059,12 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
 
         this.epTremolo = new Tone.Tremolo({ frequency: 4.1, depth: 0.25, spread: 140 }).start();
 
+        // Dedicated warm bass punch chain (cuts clearly on both phone speakers & subwoofers)
+        this.bassDrive = new Tone.Distortion({ distortion: 0.14, wet: 0.22 });
+        this.bassEQ = new Tone.EQ3({ low: 4, mid: 1.5, high: -1, lowFrequency: 180, highFrequency: 2800 });
+        const initBoost = Number(document.getElementById('bass-boost-slider')?.value ?? 4);
+        this.bassBoost = new Tone.Gain(Tone.dbToGain(initBoost));
+
         this.buses = {
           lead: new Tone.Gain(this.channelGain('lead')),
           chords: new Tone.Gain(this.channelGain('chords')),
@@ -1897,7 +2077,10 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         this.leslieTremolo.connect(this.masterGain);
         this.buses.chords.connect(this.epTremolo);
         this.epTremolo.connect(this.masterGain);
-        this.buses.bass.connect(this.masterGain);
+        this.buses.bass.connect(this.bassDrive);
+        this.bassDrive.connect(this.bassEQ);
+        this.bassEQ.connect(this.bassBoost);
+        this.bassBoost.connect(this.masterGain);
         this.buses.rhythm.connect(this.masterGain);
         this.buses.drums.connect(this.masterGain);
 
@@ -1942,20 +2125,43 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         return list.find(x => x.id === id) || list[0];
       },
 
+      setBassBoost(db) {
+        const val = Math.max(0, Math.min(10, Number(db) || 0));
+        if (this.initialized && this.bassBoost) this.bassBoost.gain.rampTo(Tone.dbToGain(val), 0.08);
+        const sl = document.getElementById('bass-boost-slider');
+        const ro = document.getElementById('bass-boost-readout');
+        if (sl) sl.value = String(val);
+        if (ro) ro.textContent = `+${val} dB`;
+      },
+
       ensureSampler(channel, presetId) {
         const meta = this.getCatalogItem(channel, presetId);
         if (!meta) return;
-        this.activeGm[channel] = meta.gm;
 
         if (channel === 'lead' && this.leslieChorus && this.leslieTremolo) {
           const isOrg = Boolean(meta.leslie);
-          this.leslieChorus.wet.rampTo(isOrg ? 0.56 : 0.1, 0.2);
-          this.leslieTremolo.wet.rampTo(isOrg ? 0.5 : 0.06, 0.2);
-          this.leslieDrive.wet.rampTo(isOrg ? 0.35 : 0.0, 0.2);
+          this.leslieChorus.wet.rampTo(isOrg ? 0.56 : (meta.kind === 'synth' ? 0.22 : 0.08), 0.2);
+          this.leslieTremolo.wet.rampTo(isOrg ? 0.5 : 0.0, 0.2);
+          this.leslieDrive.wet.rampTo(isOrg ? 0.35 : (meta.id === 'daft_lead' ? 0.24 : 0.0), 0.2);
         }
         if (channel === 'chords' && this.epTremolo) {
           this.epTremolo.wet.rampTo(meta.tremolo ? 0.28 : 0.0, 0.2);
         }
+
+        // Instant zero-latency built-in analog / French Touch synths
+        if (meta.kind === 'synth') {
+          const key = `synth:${channel}:${meta.id}`;
+          this.activeGm[channel] = key;
+          if (!this.synths.has(key)) {
+            const voice = createSynthVoice(meta.id);
+            try { voice.output.connect(this.buses[channel]); } catch (_) {}
+            this.synths.set(key, voice);
+          }
+          this.updateSamplerStatusUI();
+          return;
+        }
+
+        this.activeGm[channel] = meta.gm;
 
         if (this.samplers.has(meta.gm)) {
           const ex = this.samplers.get(meta.gm);
@@ -2025,10 +2231,15 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       updateSamplerStatusUI() {
         const el = document.getElementById('sampler-status');
         if (!el) return;
-        const active = ['lead', 'chords', 'bass', 'rhythm'].map(ch => this.samplers.get(this.activeGm[ch])).filter(Boolean);
-        const drum = this.drumKits.get(this.activeDrumKit);
-        const total = active.length + 1;
-        const ready = active.filter(x => x.loaded).length + (drum?.loaded ? 1 : 0);
+        let total = 1;
+        let ready = this.drumKits.get(this.activeDrumKit)?.loaded ? 1 : 0;
+        for (const ch of ['lead', 'chords', 'bass', 'rhythm']) {
+          const key = this.activeGm[ch];
+          if (!key) continue;
+          total++;
+          if (String(key).startsWith('synth:') && this.synths.has(key)) ready++;
+          else if (this.samplers.get(key)?.loaded) ready++;
+        }
         el.textContent = `${ready}/${total} Ready`;
         el.className = 'telemetry-value ' + (ready === total ? 'ready' : 'loading');
       },
@@ -2036,7 +2247,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       channelGain(ch) {
         const c = currentPatch.instruments[ch];
         if (!c || c.muted) return 0;
-        const trims = { lead: 0.42, chords: 0.56, bass: 0.68, rhythm: 0.42, drums: 0.92 };
+        const trims = { lead: 0.42, chords: 0.54, bass: 1.15, rhythm: 0.42, drums: 0.92 };
         return Math.max(0, Math.min(1, c.volume)) * (trims[ch] ?? 0.5);
       },
 
@@ -2058,7 +2269,18 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       },
 
       triggerNote(channel, noteOrNotes, dur, time, vel) {
-        const entry = this.samplers.get(this.activeGm[channel]);
+        const key = this.activeGm[channel];
+        if (String(key || '').startsWith('synth:')) {
+          const v = this.synths.get(key);
+          if (v?.node) {
+            try {
+              const target = (v.isMono && Array.isArray(noteOrNotes)) ? noteOrNotes[0] : noteOrNotes;
+              v.node.triggerAttackRelease(target, dur, time, Math.min(1, vel * (channel === 'bass' ? 1.0 : 0.62)));
+              return;
+            } catch (_) {}
+          }
+        }
+        const entry = this.samplers.get(key);
         if (entry?.loaded && entry.sampler) {
           try { entry.sampler.triggerAttackRelease(noteOrNotes, dur, time, vel); return; } catch (_) {}
         }
@@ -2111,7 +2333,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
 
         const bassNote = patch.bassLine[step];
         if (bassNote && isValidNote(bassNote) && !patch.instruments.bass.muted) {
-          this.triggerNote('bass', bassNote, '16n', time, step % 4 === 0 ? 0.96 : 0.78);
+          this.triggerNote('bass', bassNote, '8n', time, step % 4 === 0 ? 1.0 : 0.88);
           Tone.getDraw().schedule(() => { visualTriggers.bass = 1.0; }, time);
         }
 
@@ -2832,7 +3054,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
     function setMicDucking(ducked) {
       if (!audio.initialized || !audio.masterGain) return;
       const slider = document.getElementById('master-vol-slider');
-      const baseDb = slider ? Number(slider.value) : -4;
+      const baseDb = slider ? Number(slider.value) : -2;
       const targetDb = ducked ? Math.min(baseDb - 14, -20) : baseDb;
       audio.masterGain.gain.rampTo(Tone.dbToGain(targetDb), ducked ? 0.08 : 0.25);
     }
@@ -3076,7 +3298,8 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       }
       let base = currentPatch;
       let action = 'compose.set_style';
-      if (lower.includes('lo-fi') || lower.includes('lofi') || lower.includes('chill') || lower.includes('study')) { base = PRESETS.lofi_chill; }
+      if (lower.includes('daft') || lower.includes('french touch') || lower.includes('talkbox') || lower.includes('vocoder') || lower.includes('discovery') || lower.includes('robot')) { base = PRESETS.daft_touch; }
+      else if (lower.includes('lo-fi') || lower.includes('lofi') || lower.includes('chill') || lower.includes('study')) { base = PRESETS.lofi_chill; }
       else if (lower.includes('ambient') || lower.includes('dreamy') || lower.includes('calm') || lower.includes('pad') || lower.includes('space')) { base = PRESETS.ambient_pad; }
       else if (lower.includes('house') || lower.includes('french') || lower.includes('club') || lower.includes('dance') || lower.includes('edm')) { base = PRESETS.house_groove; }
       else if (lower.includes('soul') || lower.includes('r&b') || lower.includes('rnb') || lower.includes('rhodes')) { base = PRESETS.soul_rhodes; }
@@ -3090,9 +3313,20 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       if (lower.includes('faster')) p.bpm = Math.min(180, p.bpm + 12);
       if (lower.includes('slower')) p.bpm = Math.max(60, p.bpm - 12);
       if (lower.includes('tambourine')) { p.drums.tamb = [1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1]; action = 'compose.add_percussion'; }
-      if (lower.includes('arp') || lower.includes('sparkl')) { p.rhythmEnabled = true; p.instruments.rhythm.preset = 'vibraphone'; action = 'compose.generate_harmony'; }
+      if (lower.includes('arp') || lower.includes('sparkl')) { p.rhythmEnabled = true; p.instruments.rhythm.preset = 'arp_synth'; action = 'compose.generate_harmony'; }
       if (lower.includes('piano')) { p.instruments.chords.preset = 'acoustic_grand_piano'; action = 'compose.swap_instrument'; }
       if (lower.includes('string')) { p.instruments.chords.preset = 'string_ensemble_1'; action = 'compose.swap_instrument'; }
+      if (lower.includes('synth') && !lower.includes('bass')) { p.instruments.lead.preset = 'daft_lead'; p.instruments.chords.preset = 'filter_house_chords'; action = 'compose.swap_instrument'; }
+      if (lower.includes('talkbox')) { p.instruments.lead.preset = 'talkbox_lead'; action = 'compose.swap_instrument'; }
+      if (lower.includes('vocoder')) { p.instruments.rhythm.preset = 'vocoder_chop'; p.rhythmEnabled = true; action = 'compose.swap_instrument'; }
+      if (lower.includes('808') || lower.includes('sub bass')) { p.instruments.bass.preset = 'sub_bass'; p.instruments.bass.volume = 1.0; action = 'compose.swap_instrument'; }
+      if (lower.includes('moog')) { p.instruments.bass.preset = 'moog_bass'; p.instruments.bass.volume = 1.0; action = 'compose.swap_instrument'; }
+      if (lower.includes('acid') || lower.includes('daft bass')) { p.instruments.bass.preset = 'daft_bass'; p.instruments.bass.volume = 1.0; action = 'compose.swap_instrument'; }
+      if (lower.includes('loud') && lower.includes('bass') || lower.includes('boost bass') || lower.includes('heavy bass') || lower.includes('more bass')) {
+        p.instruments.bass.volume = 1.0;
+        if (typeof audio !== 'undefined' && audio.setBassBoost) audio.setBassBoost(8);
+        action = 'compose.generate_bassline';
+      }
       if (lower.includes('leslie slow') || lower.includes('organ slow')) p.leslieSpeed = 'slow';
       if (lower.includes('leslie fast') || lower.includes('organ fast')) p.leslieSpeed = 'fast';
       if (lower.includes('505')) p.drumKit = 'vintage_505';
@@ -3197,9 +3431,13 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         const nameWrap = document.createElement('div'); nameWrap.className = 'inst-name'; nameWrap.textContent = ch === 'chords' ? 'keys' : ch;
         if (audio.initialized) {
           const pill = document.createElement('span');
-          const loaded = ch === 'drums' ? Boolean(audio.drumKits.get(audio.activeDrumKit)?.loaded) : Boolean(audio.samplers.get(audio.activeGm[ch])?.loaded);
-          pill.className = 'sample-pill' + (loaded ? '' : ' loading');
-          pill.textContent = loaded ? 'SAMPLED' : 'LOADING';
+          const key = ch === 'drums' ? '' : String(audio.activeGm[ch] || '');
+          const isSynth = key.startsWith('synth:');
+          const loaded = ch === 'drums'
+            ? Boolean(audio.drumKits.get(audio.activeDrumKit)?.loaded)
+            : (isSynth ? audio.synths.has(key) : Boolean(audio.samplers.get(key)?.loaded));
+          pill.className = 'sample-pill' + (isSynth ? ' synth' : (loaded ? '' : ' loading'));
+          pill.textContent = isSynth ? 'SYNTH' : (loaded ? 'SAMPLED' : 'LOADING');
           nameWrap.appendChild(pill);
         }
         const mute = document.createElement('button'); mute.type = 'button'; mute.className = 'mute-btn' + (data.muted ? ' muted' : ''); mute.textContent = data.muted ? 'MUTED' : 'MUTE';
@@ -3209,10 +3447,10 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         const sel = document.createElement('select'); sel.className = 'inst-select';
         if (ch === 'drums') {
           for (const [id, m] of Object.entries(DRUM_KITS)) { const o = document.createElement('option'); o.value = id; o.textContent = m.label; if (id === currentPatch.drumKit) o.selected = true; sel.appendChild(o); }
-          sel.addEventListener('change', () => { currentPatch.drumKit = sel.value; if (audio.initialized) audio.ensureDrumKit(sel.value); renderJsonStream(); syncCodeView(); });
+          sel.addEventListener('change', () => { currentPatch.drumKit = sel.value; if (audio.initialized) audio.ensureDrumKit(sel.value); renderJsonStream(); renderInstrumentsTab(); syncCodeView(); });
         } else {
           for (const item of INSTRUMENT_CATALOG[ch]) { const o = document.createElement('option'); o.value = item.id; o.textContent = item.label; if (item.id === data.preset) o.selected = true; sel.appendChild(o); }
-          sel.addEventListener('change', () => { data.preset = sel.value; if (audio.initialized) audio.ensureSampler(ch, sel.value); syncLeslieVisibility(); syncCodeView(); });
+          sel.addEventListener('change', () => { data.preset = sel.value; if (audio.initialized) audio.ensureSampler(ch, sel.value); syncLeslieVisibility(); renderInstrumentsTab(); syncCodeView(); });
         }
         top.appendChild(sel); row.appendChild(top);
 
@@ -3544,6 +3782,12 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         const db = Number(e.target.value);
         if (masterVolReadout) masterVolReadout.textContent = `${db} dB`;
         if (audio.initialized && audio.masterGain) audio.masterGain.gain.rampTo(Tone.dbToGain(db), 0.08);
+      });
+    }
+    const bassBoostSlider = document.getElementById('bass-boost-slider');
+    if (bassBoostSlider) {
+      bassBoostSlider.addEventListener('input', (e) => {
+        audio.setBassBoost(Number(e.target.value));
       });
     }
 
