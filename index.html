@@ -840,7 +840,7 @@
     .sample-pill.synth { background: rgba(56, 189, 248, 0.16); color: var(--accent-cyan); border-color: rgba(56, 189, 248, 0.45); }
     .mute-btn { padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.14); background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 8.5px; cursor: pointer; }
     .mute-btn.muted { background: rgba(251, 113, 133, 0.2); color: var(--accent-crimson); border-color: rgba(251, 113, 133, 0.5); }
-    .inst-select { background: #141024; color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; padding: 4px 20px 4px 7px; font-family: var(--font-mono); font-size: 9.5px; outline: none; max-width: 186px; }
+    .inst-select { background: #141024; color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; padding: 4px 20px 4px 7px; font-family: var(--font-mono); font-size: 9.5px; outline: none; max-width: 212px; }
     .slider-row { display: flex; align-items: center; gap: 8px; }
     .slider-row input[type="range"] { flex: 1; }
     input[type="range"].hw-slider { -webkit-appearance: none; appearance: none; height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); outline: none; cursor: pointer; }
@@ -1236,6 +1236,10 @@
         { id: 'daft_lead', label: 'French Touch Saw (Synth)', kind: 'synth' },
         { id: 'talkbox_lead', label: 'Talkbox Lead (Synth)', kind: 'synth' },
         { id: 'analog_pluck', label: 'Analog Pluck (Synth)', kind: 'synth' },
+        { id: 'vocal_chop_ah', label: 'Vocal Chop "Ah" (Synth)', kind: 'synth' },
+        { id: 'lead_6_voice', label: 'Vocal Lead (Vox)', gm: 'lead_6_voice', notes: ANCHOR_NOTES_KEYS },
+        { id: 'choir_aahs', label: 'Studio Choir (Aahs)', gm: 'choir_aahs', notes: ANCHOR_NOTES_KEYS },
+        { id: 'voice_oohs', label: 'Vocal Oohs (Choir)', gm: 'voice_oohs', notes: ANCHOR_NOTES_KEYS },
         { id: 'acoustic_grand_piano', label: 'Grand Piano', gm: 'acoustic_grand_piano', notes: ANCHOR_NOTES_KEYS },
         { id: 'electric_piano_1', label: 'Electric Piano (Rhodes)', gm: 'electric_piano_1', notes: ANCHOR_NOTES_KEYS },
         { id: 'drawbar_organ', label: 'Rotary Organ (B3)', gm: 'drawbar_organ', notes: ANCHOR_NOTES_KEYS, leslie: true },
@@ -1246,6 +1250,11 @@
         { id: 'trumpet', label: 'Brass Trumpet', gm: 'trumpet', notes: ANCHOR_NOTES_KEYS }
       ],
       chords: [
+        { id: 'choir_aahs', label: 'Studio Choir (Aahs)', gm: 'choir_aahs', notes: ANCHOR_NOTES_KEYS },
+        { id: 'voice_oohs', label: 'Vocal Oohs (Choir)', gm: 'voice_oohs', notes: ANCHOR_NOTES_KEYS },
+        { id: 'synth_choir', label: 'Synth Choir (Vox)', gm: 'synth_choir', notes: ANCHOR_NOTES_KEYS },
+        { id: 'pad_4_choir', label: 'Choir Space Pad (Vox)', gm: 'pad_4_choir', notes: ANCHOR_NOTES_KEYS },
+        { id: 'vocal_ooh_pad', label: 'Vocal Formant Pad (Synth)', kind: 'synth' },
         { id: 'filter_house_chords', label: 'Filtered House (Synth)', kind: 'synth' },
         { id: 'french_pad', label: 'Warm Analog Pad (Synth)', kind: 'synth' },
         { id: 'synth_brass', label: 'Analog Synth Brass (Synth)', kind: 'synth' },
@@ -1268,6 +1277,10 @@
         { id: 'acoustic_bass', label: 'Upright Bass', gm: 'acoustic_bass', notes: ANCHOR_NOTES_BASS }
       ],
       rhythm: [
+        { id: 'vocal_chop_ah', label: 'Vocal Chop "Ah" (Synth)', kind: 'synth' },
+        { id: 'voice_oohs', label: 'Vocal Oohs (Choir)', gm: 'voice_oohs', notes: ANCHOR_NOTES_KEYS },
+        { id: 'choir_aahs', label: 'Studio Choir (Aahs)', gm: 'choir_aahs', notes: ANCHOR_NOTES_KEYS },
+        { id: 'orchestra_hit', label: 'Orchestra Hit (Rap/Pop)', gm: 'orchestra_hit', notes: ANCHOR_NOTES_KEYS },
         { id: 'arp_synth', label: 'Discovery Arp (Synth)', kind: 'synth' },
         { id: 'vocoder_chop', label: 'Vocoder Stabs (Synth)', kind: 'synth' },
         { id: 'vibraphone', label: 'Vibraphone Arp', gm: 'vibraphone', notes: ANCHOR_NOTES_KEYS },
@@ -1279,21 +1292,73 @@
     };
 
     const DRUM_KITS = {
-      disco_lm2: {
-        label: 'Acoustic Studio (LM-2)',
+      hiphop_808: {
+        label: 'Rap / Hip-Hop (TR-808)',
         urls: {
-          kick: 'https://oramics.github.io/sampled/DM/LM-2/samples/kick.wav',
-          kickAccent: 'https://oramics.github.io/sampled/DM/LM-2/samples/kick-alt.wav',
-          snare: 'https://oramics.github.io/sampled/DM/LM-2/samples/snare-m.wav',
-          clap: 'https://oramics.github.io/sampled/DM/LM-2/samples/clap.wav',
-          hihatClosed: 'https://oramics.github.io/sampled/DM/LM-2/samples/hihat-closed.wav',
-          hihatOpen: 'https://oramics.github.io/sampled/DM/LM-2/samples/hihat-open.wav',
-          tamb: 'https://oramics.github.io/sampled/DM/LM-2/samples/tamb.wav',
-          perc: 'https://oramics.github.io/sampled/DM/LM-2/samples/conga-h.wav'
+          kick: 'https://oramics.github.io/sampled/DM/TR-808/samples/01.BD.808.wav',
+          kickAccent: 'https://oramics.github.io/sampled/DM/TR-808/samples/02.BD.808.wav',
+          snare: 'https://oramics.github.io/sampled/DM/TR-808/samples/01.SD5.808.wav',
+          clap: 'https://oramics.github.io/sampled/DM/TR-808/samples/01.CP.808.wav',
+          hihatClosed: 'https://oramics.github.io/sampled/DM/TR-808/samples/01.CH.808.wav',
+          hihatOpen: 'https://oramics.github.io/sampled/DM/TR-808/samples/01.OH.808.wav',
+          tamb: 'https://oramics.github.io/sampled/DM/TR-808/samples/01.CB.808.wav',
+          perc: 'https://oramics.github.io/sampled/DM/TR-808/samples/01.RS.808.wav'
+        }
+      },
+      rnb_cr78: {
+        label: 'R&B / Soul (CR-78)',
+        urls: {
+          kick: 'https://oramics.github.io/sampled/DM/CR-78/samples/kick-accent.wav',
+          kickAccent: 'https://oramics.github.io/sampled/DM/CR-78/samples/kick.wav',
+          snare: 'https://oramics.github.io/sampled/DM/CR-78/samples/snare-accent.wav',
+          clap: 'https://oramics.github.io/sampled/DM/CR-78/samples/rim.wav',
+          hihatClosed: 'https://oramics.github.io/sampled/DM/CR-78/samples/hihat.wav',
+          hihatOpen: 'https://oramics.github.io/sampled/DM/CR-78/samples/hihat-accent.wav',
+          tamb: 'https://oramics.github.io/sampled/DM/CR-78/samples/tamb-short.wav',
+          perc: 'https://oramics.github.io/sampled/DM/CR-78/samples/bongo-h.wav'
+        }
+      },
+      rock_ludwig: {
+        label: 'Arena Rock (Ludwig)',
+        urls: {
+          kick: 'https://oramics.github.io/sampled/DRUMS/avl-drumkits-1.1/36-Ludwig26Kick-5.wav',
+          kickAccent: 'https://oramics.github.io/sampled/DRUMS/avl-drumkits-1.1/36-Ludwig26Kick-3.wav',
+          snare: 'https://oramics.github.io/sampled/DRUMS/avl-drumkits-1.1/38-PorkpieSnare-5.wav',
+          clap: 'https://oramics.github.io/sampled/DRUMS/avl-drumkits-1.1/39-HandClap-5.wav',
+          hihatClosed: 'https://oramics.github.io/sampled/DRUMS/avl-drumkits-1.1/42-SabianRockHatClosed-4.wav',
+          hihatOpen: 'https://oramics.github.io/sampled/DRUMS/avl-drumkits-1.1/46-SabianRockHatSemiOpen-4.wav',
+          tamb: 'https://oramics.github.io/sampled/DRUMS/avl-drumkits-1.1/51-ZildjianA24Ride-4.wav',
+          perc: 'https://oramics.github.io/sampled/DRUMS/avl-drumkits-1.1/37-SideStick-4.wav'
+        }
+      },
+      rock_pearl: {
+        label: 'Studio Rock (Pearl)',
+        urls: {
+          kick: 'https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/kick-01.wav',
+          kickAccent: 'https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/kick-01.wav',
+          snare: 'https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/snare-01.wav',
+          clap: 'https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/snare-02.wav',
+          hihatClosed: 'https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/hihat-closed.wav',
+          hihatOpen: 'https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/hihat-open.wav',
+          tamb: 'https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/ride-01.wav',
+          perc: 'https://oramics.github.io/sampled/DRUMS/pearl-master-studio/samples/tom-01.wav'
+        }
+      },
+      techno_909: {
+        label: 'Techno (TR-909 SP)',
+        urls: {
+          kick: 'https://oramics.github.io/sampled/DM/TR-909/SP/samples/kick.wav',
+          kickAccent: 'https://oramics.github.io/sampled/DM/TR-909/SP/samples/kick-2.wav',
+          snare: 'https://oramics.github.io/sampled/DM/TR-909/SP/samples/snare.wav',
+          clap: 'https://oramics.github.io/sampled/DM/TR-909/SP/samples/clap1.wav',
+          hihatClosed: 'https://oramics.github.io/sampled/DM/TR-909/SP/samples/hihat-closed-1.wav',
+          hihatOpen: 'https://oramics.github.io/sampled/DM/TR-909/SP/samples/hihat-open-1.wav',
+          tamb: 'https://oramics.github.io/sampled/DM/TR-909/SP/samples/ride.wav',
+          perc: 'https://oramics.github.io/sampled/DM/TR-909/SP/samples/rim.wav'
         }
       },
       club_909: {
-        label: 'Electronic (TR-909)',
+        label: 'House (TR-909 Detroit)',
         urls: {
           kick: 'https://oramics.github.io/sampled/DM/TR-909/Detroit/samples/kick.wav',
           kickAccent: 'https://oramics.github.io/sampled/DM/TR-909/Detroit/samples/kick-short.wav',
@@ -1305,8 +1370,21 @@
           perc: 'https://oramics.github.io/sampled/DM/TR-909/Detroit/samples/rim.wav'
         }
       },
+      disco_lm2: {
+        label: 'Funk / Disco (LM-2)',
+        urls: {
+          kick: 'https://oramics.github.io/sampled/DM/LM-2/samples/kick.wav',
+          kickAccent: 'https://oramics.github.io/sampled/DM/LM-2/samples/kick-alt.wav',
+          snare: 'https://oramics.github.io/sampled/DM/LM-2/samples/snare-m.wav',
+          clap: 'https://oramics.github.io/sampled/DM/LM-2/samples/clap.wav',
+          hihatClosed: 'https://oramics.github.io/sampled/DM/LM-2/samples/hihat-closed.wav',
+          hihatOpen: 'https://oramics.github.io/sampled/DM/LM-2/samples/hihat-open.wav',
+          tamb: 'https://oramics.github.io/sampled/DM/LM-2/samples/tamb.wav',
+          perc: 'https://oramics.github.io/sampled/DM/LM-2/samples/conga-h.wav'
+        }
+      },
       vintage_505: {
-        label: 'Roland TR-505 Studio',
+        label: 'Lo-Fi / Classic (TR-505)',
         urls: {
           kick: 'https://oramics.github.io/sampled/DM/TR-505/samples/tr505-kick.wav',
           kickAccent: 'https://oramics.github.io/sampled/DM/TR-505/samples/tr505-kick.wav',
@@ -1598,7 +1676,7 @@
         scale: 'dorian',
         mood: 'velvet soul',
         leslieSpeed: 'slow',
-        drumKit: 'disco_lm2',
+        drumKit: 'rnb_cr78',
         visualPalette: { top: '#be185d', mid: '#6d28d9', bottom: '#1d4ed8', runway: '#67e8f9', chords: '#d9f99d', melody: '#fef08a', arp: '#93c5fd' },
         visualEnergy: 0.48,
         fx: { filterCutoff: 6400, filterResonance: 0.8, reverbWet: 0.36, delayWet: 0.2, swing: 0.32, distortion: 0.02 },
@@ -1718,7 +1796,7 @@
         scale: { type: 'string', enum: ['major', 'minor', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'pentatonic_minor', 'harmonic_minor'] },
         mood: { type: 'string' },
         leslieSpeed: { type: 'string', enum: ['slow', 'fast'] },
-        drumKit: { type: 'string', enum: ['disco_lm2', 'club_909', 'vintage_505'] },
+        drumKit: { type: 'string', enum: ['hiphop_808', 'rnb_cr78', 'rock_ludwig', 'rock_pearl', 'techno_909', 'club_909', 'disco_lm2', 'vintage_505'] },
         visualEnergy: { type: 'number', description: '0.2 to 1.0' },
         visualPalette: {
           type: 'object',
@@ -1751,7 +1829,7 @@
             chords: {
               type: 'object',
               properties: {
-                preset: { type: 'string', enum: ['filter_house_chords', 'french_pad', 'synth_brass', 'electric_piano_1', 'electric_piano_2', 'drawbar_organ', 'string_ensemble_1', 'brass_section', 'acoustic_grand_piano', 'clavinet'] },
+                preset: { type: 'string', enum: ['choir_aahs', 'voice_oohs', 'synth_choir', 'pad_4_choir', 'vocal_ooh_pad', 'filter_house_chords', 'french_pad', 'synth_brass', 'electric_piano_1', 'electric_piano_2', 'drawbar_organ', 'string_ensemble_1', 'brass_section', 'acoustic_grand_piano', 'clavinet'] },
                 volume: { type: 'number' },
                 muted: { type: 'boolean' }
               },
@@ -1769,7 +1847,7 @@
             lead: {
               type: 'object',
               properties: {
-                preset: { type: 'string', enum: ['daft_lead', 'talkbox_lead', 'analog_pluck', 'acoustic_grand_piano', 'electric_piano_1', 'drawbar_organ', 'rock_organ', 'vibraphone', 'clavinet', 'tenor_sax', 'trumpet'] },
+                preset: { type: 'string', enum: ['daft_lead', 'talkbox_lead', 'analog_pluck', 'vocal_chop_ah', 'lead_6_voice', 'choir_aahs', 'voice_oohs', 'acoustic_grand_piano', 'electric_piano_1', 'drawbar_organ', 'rock_organ', 'vibraphone', 'clavinet', 'tenor_sax', 'trumpet'] },
                 volume: { type: 'number' },
                 muted: { type: 'boolean' }
               },
@@ -1778,7 +1856,7 @@
             rhythm: {
               type: 'object',
               properties: {
-                preset: { type: 'string', enum: ['arp_synth', 'vocoder_chop', 'vibraphone', 'electric_guitar_muted', 'clavinet', 'marimba', 'brass_section'] },
+                preset: { type: 'string', enum: ['vocal_chop_ah', 'voice_oohs', 'choir_aahs', 'orchestra_hit', 'arp_synth', 'vocoder_chop', 'vibraphone', 'electric_guitar_muted', 'clavinet', 'marimba', 'brass_section'] },
                 volume: { type: 'number' },
                 muted: { type: 'boolean' }
               },
@@ -1832,12 +1910,14 @@
 
     const SYSTEM_INSTRUCTION = [
       'You are Gemini Helium inside 3D Composer Studio, a real-time, genre-agnostic voice music studio built on Tone.js.',
-      'Compose or edit ANY style (pop, Daft Punk / French Touch, lo-fi, ambient, hip-hop, R&B, neo-soul, jazz, classical, rock, funk, disco, house, electronic, cinematic, etc.) using sampled FluidR3 GM voices, LM-2 / TR-909 / TR-505 drums, AND built-in analog synths (daft_lead, talkbox_lead, analog_pluck, filter_house_chords, french_pad, synth_brass, daft_bass, sub_bass, moog_bass, arp_synth, vocoder_chop).',
-      'Keep basslines bold and present (volume 0.9 to 1.0) unless the user asks for quiet bass. If the user asks for Daft Punk, French Touch, talkbox, acid, vocoder, or heavy 808/sub synths, choose the matching built-in synth voices.',
-      'The session may start blank (key "—", empty chords, empty melody, empty bass, zeroed drums). For a full vibe, fill all fitting parts cohesively. For a single layer (e.g. "just a beat" or "add piano chords"), update only what makes sense and keep unrequested layers clean.',
+      'Compose or edit ANY style (Rap/Hip-Hop, R&B, Rock, Techno, House, Daft Punk / French Touch, Lo-Fi, Ambient, Soul, Jazz, Funk, Disco, Pop, etc.).',
+      'Drum kits: hiphop_808 (Rap/Hip-Hop/Trap TR-808), rnb_cr78 (R&B/Soul CR-78), rock_ludwig (Arena Rock Ludwig/Porkpie), rock_pearl (Studio Rock Pearl Master), techno_909 (Techno TR-909 SP), club_909 (House TR-909 Detroit), disco_lm2 (Funk/Disco LM-2), vintage_505 (Lo-Fi TR-505).',
+      'Vocal/choir packs: choir_aahs, voice_oohs, synth_choir, pad_4_choir, lead_6_voice, orchestra_hit, plus built-in vocal_chop_ah and vocal_ooh_pad synths.',
+      'Analog synths: daft_lead, talkbox_lead, analog_pluck, filter_house_chords, french_pad, synth_brass, daft_bass, sub_bass, moog_bass, arp_synth, vocoder_chop.',
+      'Keep basslines bold and present (volume 0.9 to 1.0) unless asked otherwise. For a full vibe, fill all fitting parts cohesively. For a single layer, update only what makes sense.',
       'If the user asks to reset, clear, empty, or start over from scratch, return action "studio.reset".',
-      'Transcribe hummed melodies into the 16-step `melody` array (scientific pitch notation like "C4" or "" rest). Transcribe beatboxing into `drums` (`kick`, `snare`, `hihat`, `tamb`, 0=rest, 1=hit, 2=accent).',
-      'Pick a fitting hex `visualPalette` matching the mood. Always return EXACTLY 4 chord slots and EXACTLY 16 items per pattern array. Keep `summary` concise (1 sentence).'
+      'Transcribe hummed melodies into `melody` (scientific pitch notation or "" rest) and beatboxing into `drums` (0=rest, 1=hit, 2=accent).',
+      'Pick a fitting hex `visualPalette`. Always return EXACTLY 4 chord slots and EXACTLY 16 items per pattern array. Keep `summary` to 1 sentence.'
     ].join('\n');
 
     /* =========================================================================
@@ -1995,6 +2075,28 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
             envelope: { attack: 0.006, decay: 0.28, sustain: 0.65, release: 0.16 }
           });
           return { node: s, output: s, isMono: true };
+        }
+        case 'vocal_chop_ah': {
+          const s = new Tone.PolySynth(Tone.Synth, {
+            maxPolyphony: 8,
+            oscillator: { type: 'fatsawtooth', count: 2, spread: 16 },
+            envelope: { attack: 0.015, decay: 0.16, sustain: 0.25, release: 0.18 }
+          });
+          const f1 = new Tone.Filter({ type: 'bandpass', frequency: 740, Q: 4.5 });
+          const f2 = new Tone.Filter({ type: 'peaking', frequency: 1220, Q: 3.5, gain: 6 });
+          s.connect(f1); f1.connect(f2);
+          return { node: s, output: f2, isMono: false };
+        }
+        case 'vocal_ooh_pad': {
+          const s = new Tone.PolySynth(Tone.Synth, {
+            maxPolyphony: 8,
+            oscillator: { type: 'fatsawtooth', count: 3, spread: 24 },
+            envelope: { attack: 0.22, decay: 0.45, sustain: 0.72, release: 1.2 }
+          });
+          const f1 = new Tone.Filter({ type: 'bandpass', frequency: 420, Q: 3.2 });
+          const f2 = new Tone.Filter({ type: 'lowpass', frequency: 1200, Q: 1.4 });
+          s.connect(f1); f1.connect(f2);
+          return { node: s, output: f2, isMono: false };
         }
         case 'vocoder_chop': {
           const s = new Tone.PolySynth(Tone.Synth, {
@@ -2519,7 +2621,12 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       if (isPatchBlank()) {
         summaryEl.textContent = 'Blank canvas';
       } else {
-        const kitTag = currentPatch.drumKit === 'club_909' ? 'TR-909' : (currentPatch.drumKit === 'vintage_505' ? 'TR-505' : 'LM-2');
+        const KIT_TAGS = {
+          hiphop_808: 'TR-808', rnb_cr78: 'CR-78', rock_ludwig: 'LUDWIG',
+          rock_pearl: 'PEARL', techno_909: '909-SP', club_909: 'TR-909',
+          disco_lm2: 'LM-2', vintage_505: 'TR-505'
+        };
+        const kitTag = KIT_TAGS[currentPatch.drumKit] || 'LM-2';
         summaryEl.textContent = `${kitTag} · ${currentPatch.instruments.bass.preset}`;
       }
     }
@@ -3329,9 +3436,19 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       }
       if (lower.includes('leslie slow') || lower.includes('organ slow')) p.leslieSpeed = 'slow';
       if (lower.includes('leslie fast') || lower.includes('organ fast')) p.leslieSpeed = 'fast';
+      if (lower.includes('rap') || lower.includes('hip hop') || lower.includes('hip-hop') || lower.includes('trap') || lower.includes('808 drum') || lower.includes('808 kit')) p.drumKit = 'hiphop_808';
+      if (lower.includes('cr78') || lower.includes('cr-78') || lower.includes('r&b drum') || lower.includes('rnb drum')) p.drumKit = 'rnb_cr78';
+      if (lower.includes('ludwig') || lower.includes('arena rock') || (lower.includes('rock') && !lower.includes('pearl'))) p.drumKit = 'rock_ludwig';
+      if (lower.includes('pearl') || lower.includes('studio rock')) p.drumKit = 'rock_pearl';
+      if (lower.includes('techno') || lower.includes('909 sp') || lower.includes('909-sp')) p.drumKit = 'techno_909';
+      if (lower.includes('909') && !lower.includes('sp') && !lower.includes('techno')) p.drumKit = 'club_909';
       if (lower.includes('505')) p.drumKit = 'vintage_505';
-      if (lower.includes('909')) p.drumKit = 'club_909';
       if (lower.includes('lm2') || lower.includes('lm-2') || lower.includes('acoustic drum')) p.drumKit = 'disco_lm2';
+      if (lower.includes('choir') || lower.includes('aah')) { p.instruments.chords.preset = 'choir_aahs'; action = 'compose.swap_instrument'; }
+      if (lower.includes('ooh') || lower.includes('vocal pad')) { p.instruments.chords.preset = 'voice_oohs'; action = 'compose.swap_instrument'; }
+      if (lower.includes('vocal chop') || lower.includes('vox chop')) { p.instruments.rhythm.preset = 'vocal_chop_ah'; p.rhythmEnabled = true; action = 'compose.swap_instrument'; }
+      if (lower.includes('vocal lead') || lower.includes('vox lead') || (lower.includes('vocal') && !lower.includes('chop') && !lower.includes('pad'))) { p.instruments.lead.preset = 'lead_6_voice'; action = 'compose.swap_instrument'; }
+      if (lower.includes('orchestra hit') || lower.includes('boom bap')) { p.instruments.rhythm.preset = 'orchestra_hit'; p.rhythmEnabled = true; action = 'compose.swap_instrument'; }
 
       p.heard = prompt;
       p.action = action;
