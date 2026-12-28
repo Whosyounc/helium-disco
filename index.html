@@ -2592,49 +2592,112 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
     }
 
     const recorder = {
-      active: false, stream: null, ctx: null, source: null, processor: null, chunks: [], startedAt: 0, timerId: null,
-      async start() {
+      active: false, stream: null, ctx: null, ownCtx: false, source: null, processor: null, silentGain: null,
+      mediaRecorder: null, mediaChunks: [], chunks: [], startedAt: 0, timerId: null,
+      async start(onTimer) {
         if (this.active) return;
-        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone capture not supported.');
-        this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        this.source = this.ctx.createMediaStreamSource(this.stream);
-        this.processor = this.ctx.createScriptProcessor(4096, 1, 1);
-        this.chunks = [];
-        this.processor.onaudioprocess = (ev) => {
-          if (!this.active) return;
-          const data = ev.inputBuffer.getChannelData(0);
-          this.chunks.push(new Float32Array(data));
-          let sum = 0;
-          for (let i = 0; i < data.length; i += 4) sum += data[i] * data[i];
-          visualTriggers.micLevel = Math.min(1, Math.sqrt(sum / (data.length / 4)) * 6.5);
-          updateMicRing(visualTriggers.micLevel);
-        };
-        const sg = this.ctx.createGain(); sg.gain.value = 0;
-        this.source.connect(this.processor); this.processor.connect(sg); sg.connect(this.ctx.destination);
-        this.active = true; this.startedAt = performance.now(); visualTriggers.isRecording = true;
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone capture not supported on this browser.');
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+
+        // Reuse Tone's already-unlocked AudioContext (critical on iOS Safari!)
+        try {
+          if (typeof Tone !== 'undefined' && Tone.getContext?.()?.rawContext) {
+            this.ctx = Tone.getContext().rawContext;
+            this.ownCtx = false;
+          } else {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            this.ownCtx = true;
+          }
+          if (this.ctx.state === 'suspended') await this.ctx.resume();
+
+          this.source = this.ctx.createMediaStreamSource(this.stream);
+          this.processor = this.ctx.createScriptProcessor(4096, 1, 1);
+          this.chunks = [];
+          this.processor.onaudioprocess = (ev) => {
+            if (!this.active) return;
+            const data = ev.inputBuffer.getChannelData(0);
+            this.chunks.push(new Float32Array(data));
+            let sum = 0;
+            for (let i = 0; i < data.length; i += 4) sum += data[i] * data[i];
+            visualTriggers.micLevel = Math.min(1, Math.sqrt(sum / (data.length / 4)) * 7.5);
+            updateMicRing(visualTriggers.micLevel);
+          };
+          this.silentGain = this.ctx.createGain();
+          this.silentGain.gain.value = 0;
+          this.source.connect(this.processor);
+          this.processor.connect(this.silentGain);
+          this.silentGain.connect(this.ctx.destination);
+        } catch (_) {}
+
+        // Parallel MediaRecorder fallback (guarantees audio capture on strict mobile browsers)
+        this.mediaChunks = [];
+        this.mediaRecorder = null;
+        if (typeof MediaRecorder !== 'undefined') {
+          try {
+            const mr = new MediaRecorder(this.stream);
+            mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) this.mediaChunks.push(ev.data); };
+            mr.start(250);
+            this.mediaRecorder = mr;
+          } catch (_) {}
+        }
+
+        this.active = true;
+        this.startedAt = performance.now();
+        visualTriggers.isRecording = true;
         liveTranscriptDraft = 'Listening to voice / hum…';
         renderJsonStream();
         this.timerId = setInterval(() => {
           const sec = ((performance.now() - this.startedAt) / 1000).toFixed(1);
-          document.getElementById('mic-sub-label').textContent = `Listening ${sec}s · Release`;
+          if (onTimer) onTimer(sec);
         }, 100);
       },
       async stop() {
         if (!this.active) return null;
-        this.active = false; visualTriggers.isRecording = false; visualTriggers.micLevel = 0;
-        updateMicRing(0); clearInterval(this.timerId);
+        this.active = false;
+        visualTriggers.isRecording = false;
+        visualTriggers.micLevel = 0;
+        updateMicRing(0);
+        clearInterval(this.timerId);
         const durationSec = (performance.now() - this.startedAt) / 1000;
         const sampleRate = this.ctx ? this.ctx.sampleRate : 44100;
-        try { this.processor?.disconnect(); this.source?.disconnect(); this.stream?.getTracks().forEach(t => t.stop()); await this.ctx?.close(); } catch (_) {}
-        this.processor = this.source = this.stream = this.ctx = null;
+
+        let mrBlob = null;
+        if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+          mrBlob = await new Promise((resolve) => {
+            const mr = this.mediaRecorder;
+            mr.onstop = () => resolve(this.mediaChunks.length ? new Blob(this.mediaChunks, { type: mr.mimeType || 'audio/webm' }) : null);
+            try { mr.stop(); } catch (_) { resolve(null); }
+          });
+        }
+
+        try {
+          this.processor?.disconnect();
+          this.source?.disconnect();
+          this.silentGain?.disconnect();
+          this.stream?.getTracks().forEach(t => t.stop());
+          if (this.ownCtx) await this.ctx?.close();
+        } catch (_) {}
+        this.processor = this.source = this.silentGain = this.stream = this.ctx = this.mediaRecorder = null;
+
         const total = this.chunks.reduce((a, c) => a + c.length, 0);
         const samples = new Float32Array(total);
-        let off = 0; for (const c of this.chunks) { samples.set(c, off); off += c.length; }
+        let off = 0;
+        for (const c of this.chunks) { samples.set(c, off); off += c.length; }
         this.chunks = [];
+        this.mediaChunks = [];
         liveTranscriptDraft = '';
-        if (durationSec < 0.28 || total < 2048) { renderJsonStream(); return null; }
-        return { wavBlob: encodeWavBlob(samples, sampleRate, 16000), samples, sampleRate, durationSec };
+
+        if (durationSec < 0.25) { renderJsonStream(); return null; }
+
+        if (total >= 2048) {
+          return { wavBlob: encodeWavBlob(samples, sampleRate, 16000), mimeType: 'audio/wav', samples, sampleRate, durationSec };
+        }
+        if (mrBlob && mrBlob.size > 400) {
+          const cleanMime = (mrBlob.type || 'audio/webm').split(';')[0];
+          return { wavBlob: mrBlob, mimeType: cleanMime, samples: new Float32Array(0), sampleRate, durationSec };
+        }
+        renderJsonStream();
+        return null;
       }
     };
 
@@ -2658,7 +2721,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       return Array.isArray(data?.candidates?.[0]?.content?.parts) ? data.candidates[0].content.parts.map(p => p.text || '').join('') : '';
     }
 
-    async function callGeminiHelium({ wavBlob = null, textInstruction = '' }) {
+    async function callGeminiHelium({ wavBlob = null, audioMimeType = 'audio/wav', textInstruction = '' }) {
       const apiKey = getApiKey();
       if (!apiKey) { const e = new Error('NO_API_KEY'); e.code = 'NO_API_KEY'; throw e; }
 
@@ -2668,7 +2731,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         type: 'text',
         text: `Current patch JSON:\n${JSON.stringify(summary)}\n\n${wavBlob ? 'Listen to the attached audio (voice command, beatboxing, or hummed melody) and return the updated live patch JSON.' : `Instruction: ${textInstruction}`}`
       }];
-      if (wavBlob) input.push({ type: 'audio', data: await blobToBase64(wavBlob), mime_type: 'audio/wav' });
+      if (wavBlob) input.push({ type: 'audio', data: await blobToBase64(wavBlob), mime_type: audioMimeType });
 
       const t0 = performance.now();
       const res = await fetch(GEMINI_ENDPOINT, {
@@ -2981,34 +3044,56 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
     });
 
     let micBusy = false;
+    let micStarting = false;
     let micToggleMode = false;
     let micPointerDownAt = 0;
+    let pointerUpDuringStart = false;
 
     async function handleMicStart(e) {
       if (e) e.preventDefault();
-      if (micBusy) return;
-      if (recorder.active && micToggleMode) {
+      if (micBusy || micStarting) return;
+      // Always stop & send if already recording — never trap the user in Listening state!
+      if (recorder.active) {
         micToggleMode = false;
         await handleMicStop(e, true);
         return;
       }
-      if (recorder.active) return;
+      micStarting = true;
+      pointerUpDuringStart = false;
       micPointerDownAt = performance.now();
       micToggleMode = false;
+      setMicState('recording', 'Starting mic…', 'Tap again when done');
       try {
         await ensureAudioStarted();
-        await recorder.start();
-        setMicState('recording', 'Listening…', 'Release or Tap to Send');
+        await recorder.start((sec) => {
+          document.getElementById('mic-sub-label').textContent = micToggleMode
+            ? `Listening ${sec}s · Tap to Send`
+            : `Listening ${sec}s · Release or Tap`;
+        });
+        micStarting = false;
+        // If finger lifted while permission prompt or AudioContext was opening, stay in hands-free toggle mode
+        if (pointerUpDuringStart) {
+          micToggleMode = true;
+          setMicState('recording', 'Listening…', 'Tap Again to Send');
+        } else {
+          setMicState('recording', 'Listening…', 'Release or Tap to Send');
+        }
       } catch (err) {
-        setMicState('idle', 'Listen', 'Mic Access Denied');
+        micStarting = false;
+        micToggleMode = false;
+        setMicState('idle', 'Listen', 'Mic blocked');
+        pushVoiceEvent(err.message || 'Microphone permission denied', 'error.mic');
       }
     }
 
     async function handleMicStop(e, force = false) {
       if (e) e.preventDefault();
+      if (micStarting) {
+        pointerUpDuringStart = true;
+        return;
+      }
       if (!recorder.active) return;
-      if (!force && micPointerDownAt && (performance.now() - micPointerDownAt) < 280) {
-        // Quick tap enables hands-free toggle mode instead of discarding the clip
+      if (!force && micPointerDownAt && (performance.now() - micPointerDownAt) < 320) {
         micToggleMode = true;
         micPointerDownAt = 0;
         setMicState('recording', 'Listening…', 'Tap Again to Send');
@@ -3017,13 +3102,18 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       micToggleMode = false;
       micPointerDownAt = 0;
       const clip = await recorder.stop();
-      if (!clip) { setMicState('idle', 'Listen', 'Hold or Tap · M'); return; }
+      if (!clip) {
+        setMicState('idle', 'Listen', 'No audio captured');
+        pushVoiceEvent('No audio captured — check mic permission & speak louder.', 'error.empty_audio');
+        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold or Tap · M'); }, 2200);
+        return;
+      }
       micBusy = true; activePresetKey = '';
       setMicState('thinking', 'Helium…', `Analyzing ${clip.durationSec.toFixed(1)}s`);
-      liveTranscriptDraft = 'Decoding audio with gemini-helium…';
+      liveTranscriptDraft = 'Sending audio to gemini-helium…';
       renderJsonStream();
       try {
-        const { patch, latencyMs } = await callGeminiHelium({ wavBlob: clip.wavBlob });
+        const { patch, latencyMs } = await callGeminiHelium({ wavBlob: clip.wavBlob, audioMimeType: clip.mimeType });
         liveTranscriptDraft = '';
         applyPatchLive(patch, 'Gemini Helium (Audio)', true);
         setMicState('applied', 'Updated', `${latencyMs}ms · Hot-swapped`);
@@ -3031,7 +3121,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       } catch (err) {
         liveTranscriptDraft = '';
         if (err.code === 'NO_API_KEY') {
-          const hummed = extractMelodyFromSamples(clip.samples, clip.sampleRate);
+          const hummed = clip.samples.length ? extractMelodyFromSamples(clip.samples, clip.sampleRate) : null;
           if (hummed) {
             const p = clone(currentPatch); p.melody = hummed;
             p.heard = `Hummed motif: ${hummed.filter(Boolean).join(' ')}`;
@@ -3039,24 +3129,27 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
             applyPatchLive(p, 'Local Pitch Detect', true);
             setMicState('applied', 'Hum Mapped', 'Add key for Helium');
           } else {
+            pushVoiceEvent('No Gemini API key saved — tap Key icon to enable voice prompts.', 'error.no_key');
             setMicState('idle', 'Listen', 'Add Gemini API Key');
             openApiModal();
           }
         } else {
-          setMicState('idle', 'Listen', 'Retry command');
+          pushVoiceEvent(err.message || 'Voice request failed', 'error.api');
+          setMicState('idle', 'Listen', 'Error — see JSON');
         }
       } finally {
         micBusy = false;
-        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold or Tap · M'); }, 2000);
+        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold or Tap · M'); }, 2400);
       }
     }
 
     micBtn.addEventListener('pointerdown', handleMicStart);
     window.addEventListener('pointerup', (e) => {
+      if (micStarting) { pointerUpDuringStart = true; return; }
       if (recorder.active && !micToggleMode) handleMicStop(e, false);
     });
     window.addEventListener('pointercancel', (e) => {
-      if (recorder.active) handleMicStop(e, true);
+      if (recorder.active && !micToggleMode) handleMicStop(e, false);
     });
 
     const masterVolSlider = document.getElementById('master-vol-slider');
@@ -3094,10 +3187,11 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         if (!isPlaying) await togglePlayback();
       } catch (err) {
         liveTranscriptDraft = '';
-        setMicState('idle', 'Listen', 'Retry command');
+        pushVoiceEvent(err.message || 'Prompt request failed', 'error.api');
+        setMicState('idle', 'Listen', 'Error — see JSON');
       } finally {
         micBusy = false;
-        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold to Speak / Hum · M'); }, 1800);
+        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold or Tap · M'); }, 2200);
       }
     });
 
