@@ -2815,6 +2815,15 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       return detected >= 2 ? melody : null;
     }
 
+    function setIosAudioSession(mode) {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.audioSession && 'type' in navigator.audioSession) {
+          navigator.audioSession.type = mode;
+        }
+      } catch (_) {}
+    }
+    setIosAudioSession('playback');
+
     function setMicDucking(ducked) {
       if (!audio.initialized || !audio.masterGain) return;
       const slider = document.getElementById('master-vol-slider');
@@ -2829,6 +2838,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       async start(onTimer, onMaxReached) {
         if (this.active) return;
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone capture not supported on this browser.');
+        setIosAudioSession('play-and-record');
         this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
 
         // Reuse Tone's already-unlocked AudioContext (critical on iOS Safari!)
@@ -2915,6 +2925,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
           this.stream?.getTracks().forEach(t => t.stop());
           if (this.ownCtx) await this.ctx?.close();
         } catch (_) {}
+        setIosAudioSession('playback');
         this.processor = this.source = this.silentGain = this.stream = this.ctx = this.mediaRecorder = null;
 
         const total = this.chunks.reduce((a, c) => a + c.length, 0);
@@ -3277,7 +3288,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
        9. TRANSPORT, VOICE & UI HANDLERS
     ========================================================================= */
 
-    async function ensureAudioStarted() { await Tone.start(); if (!audio.initialized) audio.init(); }
+    async function ensureAudioStarted() { setIosAudioSession('playback'); await Tone.start(); if (!audio.initialized) audio.init(); }
 
     async function togglePlayback() {
       await ensureAudioStarted();
@@ -3402,6 +3413,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         micStarting = false;
         micToggleMode = false;
         setMicDucking(false);
+        setIosAudioSession('playback');
         setMicState('idle', 'Listen', 'Mic blocked');
         pushVoiceEvent(err.message || 'Microphone permission denied', 'error.mic');
         scheduleMicReset(3200);
