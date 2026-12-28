@@ -1,7 +1,7 @@
 {
   "name": "3D Composer Studio — Gemini Helium",
-  "short_name": "Helium Disco",
-  "description": "Real-time voice-controlled music synthesizer and 3D disco tunnel visualizer powered by Tone.js, Three.js, and Gemini Helium.",
+  "short_name": "Helium Studio",
+  "description": "Real-time voice-controlled music studio and 3D audio-reactive visualizer powered by Tone.js, Three.js, and Gemini Helium.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait-primary",
