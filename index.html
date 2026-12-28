@@ -510,7 +510,7 @@
 
     @media (min-width: 1181px) {
       body:not(.drawer-open):not(.vj-hidden) .listen-dock {
-        left: calc(50% + 48px);
+        left: 50%;
       }
     }
 
@@ -553,6 +553,9 @@
       gap: 11px;
       cursor: pointer;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       box-shadow: 0 12px 34px rgba(10, 2, 24, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       transition: transform 110ms ease, background 150ms ease, border-color 150ms ease;
     }
@@ -789,11 +792,16 @@
     .drum-row { display: grid; grid-template-columns: 44px repeat(16, 1fr); gap: 3px; align-items: center; }
     .drum-label { font-family: var(--font-mono); font-size: 9px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; }
     .step-pad {
-      height: 23px;
+      height: 28px;
       border-radius: 3px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(255, 255, 255, 0.04);
       cursor: pointer;
+    }
+    .drum-row .step-pad:nth-child(5),
+    .drum-row .step-pad:nth-child(9),
+    .drum-row .step-pad:nth-child(13) {
+      margin-right: 3px;
     }
     .step-pad.on { background: rgba(56, 189, 248, 0.68); border-color: var(--accent-cyan); }
     .step-pad.accent { background: var(--accent-lime); border-color: #ecfccb; }
@@ -831,7 +839,7 @@
     .sample-pill.loading { background: rgba(253, 224, 71, 0.18); color: var(--accent-yellow); }
     .mute-btn { padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255, 255, 255, 0.14); background: transparent; color: var(--text-muted); font-family: var(--font-mono); font-size: 8.5px; cursor: pointer; }
     .mute-btn.muted { background: rgba(251, 113, 133, 0.2); color: var(--accent-crimson); border-color: rgba(251, 113, 133, 0.5); }
-    .inst-select { background: #141024; color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; padding: 3px 6px; font-family: var(--font-mono); font-size: 9.5px; outline: none; max-width: 170px; }
+    .inst-select { background: #141024; color: var(--text-primary); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; padding: 4px 20px 4px 7px; font-family: var(--font-mono); font-size: 9.5px; outline: none; max-width: 186px; }
     .slider-row { display: flex; align-items: center; gap: 8px; }
     .slider-row input[type="range"] { flex: 1; }
     input[type="range"].hw-slider { -webkit-appearance: none; appearance: none; height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); outline: none; cursor: pointer; }
@@ -1074,13 +1082,13 @@
         </span>
         <span class="mic-copy">
           <span id="mic-main-label" class="mic-main">Listen</span>
-          <span id="mic-sub-label" class="mic-sub">Hold or Tap · Speak / Hum · M</span>
+          <span id="mic-sub-label" class="mic-sub">Hold or Tap · Speak / Hum</span>
         </span>
       </button>
     </div>
 
     <form id="prompt-form" class="prompt-bar">
-      <input id="prompt-input" type="text" placeholder="Try 'chill lo-fi beat at 85 bpm' or 'piano chords'" autocomplete="off" />
+      <input id="prompt-input" type="text" placeholder="Try 'chill lo-fi beat' or 'piano'" autocomplete="off" />
       <button id="prompt-send" class="prompt-send" type="submit">Send</button>
     </form>
   </div>
@@ -1107,7 +1115,7 @@
         <section>
           <div class="section-head">
             <span class="section-title">Melody (Voice / Hum)</span>
-            <span class="section-badge">16 steps</span>
+            <span class="section-badge">tap steps to edit</span>
           </div>
           <div id="melody-strip" class="melody-strip"></div>
         </section>
@@ -1115,7 +1123,7 @@
         <section>
           <div class="section-head">
             <span class="section-title">Drums &amp; Percussion</span>
-            <span class="section-badge">kick / snare / hat / tamb</span>
+            <span class="section-badge">tap pads: off / hit / accent</span>
           </div>
           <div id="drum-matrix" class="drum-matrix"></div>
         </section>
@@ -1214,11 +1222,12 @@
 
     const INSTRUMENT_CATALOG = {
       lead: [
+        { id: 'acoustic_grand_piano', label: 'Grand Piano', gm: 'acoustic_grand_piano', notes: ANCHOR_NOTES_KEYS },
+        { id: 'electric_piano_1', label: 'Electric Piano (Rhodes)', gm: 'electric_piano_1', notes: ANCHOR_NOTES_KEYS },
         { id: 'drawbar_organ', label: 'Rotary Organ (B3)', gm: 'drawbar_organ', notes: ANCHOR_NOTES_KEYS, leslie: true },
         { id: 'rock_organ', label: 'Gospel Organ', gm: 'rock_organ', notes: ANCHOR_NOTES_KEYS, leslie: true },
-        { id: 'electric_piano_1', label: 'Rhodes Lead', gm: 'electric_piano_1', notes: ANCHOR_NOTES_KEYS },
         { id: 'vibraphone', label: 'Vibraphone', gm: 'vibraphone', notes: ANCHOR_NOTES_KEYS },
-        { id: 'clavinet', label: 'Funk Clavinet', gm: 'clavinet', notes: ANCHOR_NOTES_KEYS },
+        { id: 'clavinet', label: 'Clavinet', gm: 'clavinet', notes: ANCHOR_NOTES_KEYS },
         { id: 'tenor_sax', label: 'Tenor Sax', gm: 'tenor_sax', notes: ANCHOR_NOTES_KEYS },
         { id: 'trumpet', label: 'Brass Trumpet', gm: 'trumpet', notes: ANCHOR_NOTES_KEYS }
       ],
@@ -1642,7 +1651,7 @@
         heard: { type: 'string' },
         action: {
           type: 'string',
-          enum: ['compose.generate_harmony', 'compose.set_style', 'compose.set_progression', 'compose.generate_bassline', 'compose.swap_instrument', 'compose.add_percussion', 'compose.transcribe_notes']
+          enum: ['compose.generate_harmony', 'compose.set_style', 'compose.set_progression', 'compose.generate_bassline', 'compose.swap_instrument', 'compose.add_percussion', 'compose.transcribe_notes', 'studio.reset']
         },
         bpm: { type: 'integer', minimum: 60, maximum: 180 },
         musicalKey: { type: 'string' },
@@ -1651,6 +1660,19 @@
         leslieSpeed: { type: 'string', enum: ['slow', 'fast'] },
         drumKit: { type: 'string', enum: ['disco_lm2', 'club_909', 'vintage_505'] },
         visualEnergy: { type: 'number', minimum: 0.2, maximum: 1.0 },
+        visualPalette: {
+          type: 'object',
+          properties: {
+            top: { type: 'string' },
+            mid: { type: 'string' },
+            bottom: { type: 'string' },
+            runway: { type: 'string' },
+            chords: { type: 'string' },
+            melody: { type: 'string' },
+            arp: { type: 'string' }
+          },
+          required: ['top', 'mid', 'bottom', 'runway', 'chords', 'melody', 'arp']
+        },
         fx: {
           type: 'object',
           properties: {
@@ -1687,7 +1709,7 @@
             lead: {
               type: 'object',
               properties: {
-                preset: { type: 'string', enum: ['drawbar_organ', 'rock_organ', 'electric_piano_1', 'vibraphone', 'clavinet', 'tenor_sax', 'trumpet'] },
+                preset: { type: 'string', enum: ['acoustic_grand_piano', 'electric_piano_1', 'drawbar_organ', 'rock_organ', 'vibraphone', 'clavinet', 'tenor_sax', 'trumpet'] },
                 volume: { type: 'number', minimum: 0, maximum: 1 },
                 muted: { type: 'boolean' }
               },
@@ -1737,23 +1759,23 @@
             tamb: { type: 'array', items: { type: 'integer', minimum: 0, maximum: 2 } }
           },
           required: ['kick', 'snare', 'hihat', 'tamb']
-        },
-        toneJsCode: { type: 'string' }
+        }
       },
       required: [
         'summary', 'heard', 'action', 'bpm', 'musicalKey', 'scale', 'mood',
-        'leslieSpeed', 'drumKit', 'visualEnergy', 'fx', 'instruments',
+        'leslieSpeed', 'drumKit', 'visualEnergy', 'visualPalette', 'fx', 'instruments',
         'chordProgression', 'melody', 'bassLine', 'rhythmEnabled',
-        'rhythmPattern', 'drums', 'toneJsCode'
+        'rhythmPattern', 'drums'
       ]
     };
 
     const SYSTEM_INSTRUCTION = [
       'You are Gemini Helium inside 3D Composer Studio, a real-time, genre-agnostic voice music studio built on Tone.js.',
-      'You can compose or remix ANY style (pop, lo-fi, ambient, hip-hop, R&B, neo-soul, jazz, classical, rock, funk, disco, house, electronic, cinematic, etc.) using real sampled FluidR3 GM voices: Grand Piano, Rhodes Electric Piano, Wurlitzer, Hammond B3 Rotary Organ (with Leslie fast/slow), String Ensemble, Brass Section, Clavinet, Vibraphone, Marimba, Muted Guitar, Tenor Sax, Trumpet, Slap/Finger/Picked/Upright Bass, and LM-2 / TR-909 / TR-505 drums with percussion.',
-      'The session may start from a completely blank canvas (key "—", empty chords, empty melody, empty bass, zeroed drums). If the user asks for a full track or vibe, populate all fitting parts cohesively. If they ask for a single layer (e.g. "just a beat" or "just piano chords"), populate what they asked for and leave other layers clean or sparse.',
-      'Transcribe hummed melodies into the 16-step `melody` array (scientific pitch notation or "" rest). Transcribe beatboxing into `drums` (`kick`, `snare`, `hihat`, `tamb`, values 0=rest, 1=hit, 2=accent).',
-      'Always choose a fitting visualPalette (hex colors matching the mood/genre). Always return EXACTLY 4 chord slots and EXACTLY 16 items per pattern array.'
+      'Compose or edit ANY style (pop, lo-fi, ambient, hip-hop, R&B, neo-soul, jazz, classical, rock, funk, disco, house, electronic, cinematic, etc.) using sampled FluidR3 GM voices and LM-2 / TR-909 / TR-505 drums.',
+      'The session may start blank (key "—", empty chords, empty melody, empty bass, zeroed drums). For a full vibe, fill all fitting parts cohesively. For a single layer (e.g. "just a beat" or "add piano chords"), update only what makes sense and keep unrequested layers clean.',
+      'If the user asks to reset, clear, empty, or start over from scratch, return action "studio.reset".',
+      'Transcribe hummed melodies into the 16-step `melody` array (scientific pitch notation like "C4" or "" rest). Transcribe beatboxing into `drums` (`kick`, `snare`, `hihat`, `tamb`, 0=rest, 1=hit, 2=accent).',
+      'Pick a fitting hex `visualPalette` matching the mood. Always return EXACTLY 4 chord slots and EXACTLY 16 items per pattern array. Keep `summary` concise (1 sentence).'
     ].join('\n');
 
     /* =========================================================================
@@ -2345,6 +2367,10 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
     }
 
     function applyPatchLive(nextRaw, sourceLabel = 'Gemini Helium', recordHistory = true) {
+      if (nextRaw && nextRaw.action === 'studio.reset') {
+        resetToBlank(recordHistory);
+        return;
+      }
       const next = normalizePatch(nextRaw, currentPatch);
       currentPatch = next;
 
@@ -2577,9 +2603,19 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       });
 
       const clock = new THREE.Clock();
+      const REC_COLOR = new THREE.Color('#fb7185');
+      let drawerOpen = document.body.classList.contains('drawer-open');
+      new MutationObserver(() => { drawerOpen = document.body.classList.contains('drawer-open'); })
+        .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      let animHidden = document.hidden;
+      document.addEventListener('visibilitychange', () => {
+        animHidden = document.hidden;
+        if (!animHidden) clock.getDelta();
+      });
 
       function animate() {
         requestAnimationFrame(animate);
+        if (animHidden) return;
         const dt = Math.min(0.05, clock.getDelta());
         const t = clock.elapsedTime;
 
@@ -2609,7 +2645,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
           tile.scale.x = 0.9 + visualTriggers.kick * 0.25;
         }
 
-        // Animate lime-green chord sweeping arc (upper-left)
+        // Animate chord sweeping arc (upper-left)
         for (const item of chordTiles) {
           item.phase = (item.phase + dt * 0.19 * speed) % 1;
           const p = item.phase;
@@ -2625,8 +2661,9 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
           item.mesh.material.opacity = Math.min(0.95, p * 2.2);
         }
 
-        // Animate pale peach melody discs (mid-left sweeping arc)
+        // Animate melody discs (mid-left sweeping arc)
         const pitchLift = ((visualTriggers.lastNoteMidi - 58) / 24) * 0.9;
+        const melTargetColor = visualTriggers.isRecording ? REC_COLOR : targetPal.melody;
         for (const item of melodyDiscs) {
           item.phase = (item.phase + dt * 0.24 * speed) % 1;
           const p = item.phase;
@@ -2636,11 +2673,11 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
           item.mesh.position.set(x, y, z);
           const s = (0.28 + p * 1.1) * (1 + visualTriggers.lead * 0.4 + micBoost * 0.7);
           item.mesh.scale.set(s * 0.82, s, 1);
-          item.mesh.material.color.lerp(visualTriggers.isRecording ? new THREE.Color('#fb7185') : targetPal.melody, 0.08);
+          item.mesh.material.color.lerp(melTargetColor, 0.08);
           item.mesh.material.opacity = Math.min(0.92, p * 2.0);
         }
 
-        // Animate cobalt/indigo arp & tambourine ribbon (upper-right arc)
+        // Animate arp & percussion ribbon (upper-right arc)
         for (const item of arpTiles) {
           item.phase = (item.phase + dt * 0.28 * speed) % 1;
           const p = item.phase;
@@ -2671,7 +2708,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         }
 
         // Smooth responsive camera parallax
-        const drawerShift = document.body.classList.contains('drawer-open') ? 1.1 : 0;
+        const drawerShift = drawerOpen ? 1.1 : 0;
         const tx = pointerX * 0.55 + drawerShift;
         const ty = 0.35 - pointerY * 0.35;
         camera.position.x += (tx - camera.position.x) * 0.06;
@@ -2778,10 +2815,18 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       return detected >= 2 ? melody : null;
     }
 
+    function setMicDucking(ducked) {
+      if (!audio.initialized || !audio.masterGain) return;
+      const slider = document.getElementById('master-vol-slider');
+      const baseDb = slider ? Number(slider.value) : -4;
+      const targetDb = ducked ? Math.min(baseDb - 14, -20) : baseDb;
+      audio.masterGain.gain.rampTo(Tone.dbToGain(targetDb), ducked ? 0.08 : 0.25);
+    }
+
     const recorder = {
       active: false, stream: null, ctx: null, ownCtx: false, source: null, processor: null, silentGain: null,
-      mediaRecorder: null, mediaChunks: [], chunks: [], startedAt: 0, timerId: null,
-      async start(onTimer) {
+      mediaRecorder: null, mediaChunks: [], chunks: [], startedAt: 0, timerId: null, maxSec: 15,
+      async start(onTimer, onMaxReached) {
         if (this.active) return;
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microphone capture not supported on this browser.');
         this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -2831,11 +2876,13 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         this.active = true;
         this.startedAt = performance.now();
         visualTriggers.isRecording = true;
+        setMicDucking(true);
         liveTranscriptDraft = 'Listening to voice / hum…';
         renderJsonStream();
         this.timerId = setInterval(() => {
-          const sec = ((performance.now() - this.startedAt) / 1000).toFixed(1);
-          if (onTimer) onTimer(sec);
+          const elapsed = (performance.now() - this.startedAt) / 1000;
+          if (onTimer) onTimer(elapsed.toFixed(1));
+          if (elapsed >= this.maxSec && onMaxReached) onMaxReached();
         }, 100);
       },
       async stop() {
@@ -2843,6 +2890,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         this.active = false;
         visualTriggers.isRecording = false;
         visualTriggers.micLevel = 0;
+        setMicDucking(false);
         updateMicRing(0);
         clearInterval(this.timerId);
         const durationSec = (performance.now() - this.startedAt) / 1000;
@@ -2851,9 +2899,12 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         let mrBlob = null;
         if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
           mrBlob = await new Promise((resolve) => {
+            let done = false;
+            const finish = (val) => { if (!done) { done = true; clearTimeout(t); resolve(val); } };
+            const t = setTimeout(() => finish(this.mediaChunks.length ? new Blob(this.mediaChunks, { type: this.mediaRecorder?.mimeType || 'audio/webm' }) : null), 600);
             const mr = this.mediaRecorder;
-            mr.onstop = () => resolve(this.mediaChunks.length ? new Blob(this.mediaChunks, { type: mr.mimeType || 'audio/webm' }) : null);
-            try { mr.stop(); } catch (_) { resolve(null); }
+            mr.onstop = () => finish(this.mediaChunks.length ? new Blob(this.mediaChunks, { type: mr.mimeType || 'audio/webm' }) : null);
+            try { mr.stop(); } catch (_) { finish(null); }
           });
         }
 
@@ -2921,22 +2972,36 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       if (wavBlob) input.push({ type: 'audio', data: await blobToBase64(wavBlob), mime_type: audioMimeType });
 
       const t0 = performance.now();
-      const res = await fetch(GEMINI_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          model: GEMINI_MODEL,
-          system_instruction: SYSTEM_INSTRUCTION,
-          input,
-          generation_config: { thinking_level: 'minimal' },
-          response_format: { type: 'text', mime_type: 'application/json', schema: GEMINI_RESPONSE_SCHEMA },
-          store: false
-        })
-      });
+      const ctrl = new AbortController();
+      const timeoutId = setTimeout(() => ctrl.abort(), 20000);
+      let res;
+      try {
+        res = await fetch(GEMINI_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          signal: ctrl.signal,
+          body: JSON.stringify({
+            model: GEMINI_MODEL,
+            system_instruction: SYSTEM_INSTRUCTION,
+            input,
+            generation_config: { thinking_level: 'minimal' },
+            response_format: { type: 'text', mime_type: 'application/json', schema: GEMINI_RESPONSE_SCHEMA },
+            store: false
+          })
+        });
+      } catch (err) {
+        if (err?.name === 'AbortError') throw new Error('Request timed out (20s) — check connection and try a shorter prompt.');
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
       if (!res.ok) {
         let detail = `HTTP ${res.status}`;
         try { detail = (await res.json())?.error?.message || detail; } catch (_) {}
+        if (res.status === 401 || res.status === 403) {
+          throw new Error(`Invalid or unauthorized API key (${res.status}). Tap Key icon to update it.`);
+        }
         throw new Error(`Gemini Helium API error: ${detail}`);
       }
       const rawText = extractTextFromInteraction(await res.json());
@@ -3288,10 +3353,20 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
     let micToggleMode = false;
     let micPointerDownAt = 0;
     let pointerUpDuringStart = false;
+    let micResetTimer = null;
+    const IDLE_MIC_HINT = 'Hold or Tap · Speak / Hum';
+
+    function scheduleMicReset(delayMs = 2200) {
+      if (micResetTimer) clearTimeout(micResetTimer);
+      micResetTimer = setTimeout(() => {
+        if (!recorder.active && !micBusy && !micStarting) setMicState('idle', 'Listen', IDLE_MIC_HINT);
+      }, delayMs);
+    }
 
     async function handleMicStart(e) {
       if (e) e.preventDefault();
       if (micBusy || micStarting) return;
+      if (micResetTimer) { clearTimeout(micResetTimer); micResetTimer = null; }
       // Always stop & send if already recording — never trap the user in Listening state!
       if (recorder.active) {
         micToggleMode = false;
@@ -3305,11 +3380,16 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       setMicState('recording', 'Starting mic…', 'Tap again when done');
       try {
         await ensureAudioStarted();
-        await recorder.start((sec) => {
-          document.getElementById('mic-sub-label').textContent = micToggleMode
-            ? `Listening ${sec}s · Tap to Send`
-            : `Listening ${sec}s · Release or Tap`;
-        });
+        await recorder.start(
+          (sec) => {
+            document.getElementById('mic-sub-label').textContent = micToggleMode
+              ? `Listening ${sec}s · Tap to Send`
+              : `Listening ${sec}s · Release or Tap`;
+          },
+          () => {
+            if (recorder.active && !micBusy) handleMicStop(null, true);
+          }
+        );
         micStarting = false;
         // If finger lifted while permission prompt or AudioContext was opening, stay in hands-free toggle mode
         if (pointerUpDuringStart) {
@@ -3321,8 +3401,10 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       } catch (err) {
         micStarting = false;
         micToggleMode = false;
+        setMicDucking(false);
         setMicState('idle', 'Listen', 'Mic blocked');
         pushVoiceEvent(err.message || 'Microphone permission denied', 'error.mic');
+        scheduleMicReset(3200);
       }
     }
 
@@ -3345,7 +3427,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       if (!clip) {
         setMicState('idle', 'Listen', 'No audio captured');
         pushVoiceEvent('No audio captured — check mic permission & speak louder.', 'error.empty_audio');
-        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold or Tap · M'); }, 2200);
+        scheduleMicReset(2400);
         return;
       }
       micBusy = true; activePresetKey = '';
@@ -3356,8 +3438,8 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         const { patch, latencyMs } = await callGeminiHelium({ wavBlob: clip.wavBlob, audioMimeType: clip.mimeType });
         liveTranscriptDraft = '';
         applyPatchLive(patch, 'Gemini Helium (Audio)', true);
-        setMicState('applied', 'Updated', `${latencyMs}ms · Hot-swapped`);
-        if (!isPlaying) await togglePlayback();
+        setMicState('applied', patch?.action === 'studio.reset' ? 'Cleared' : 'Updated', `${latencyMs}ms · Hot-swapped`);
+        if (patch?.action !== 'studio.reset' && !isPlaying) await togglePlayback();
       } catch (err) {
         liveTranscriptDraft = '';
         if (err.code === 'NO_API_KEY') {
@@ -3368,6 +3450,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
             p.action = 'compose.transcribe_notes';
             applyPatchLive(p, 'Local Pitch Detect', true);
             setMicState('applied', 'Hum Mapped', 'Add key for Helium');
+            if (!isPlaying) await togglePlayback();
           } else {
             pushVoiceEvent('No Gemini API key saved — tap Key icon to enable voice prompts.', 'error.no_key');
             setMicState('idle', 'Listen', 'Add Gemini API Key');
@@ -3379,7 +3462,7 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
         }
       } finally {
         micBusy = false;
-        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold or Tap · M'); }, 2400);
+        scheduleMicReset(2400);
       }
     }
 
@@ -3407,11 +3490,12 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
       const inp = document.getElementById('prompt-input');
       const text = inp.value.trim();
       if (!text || micBusy) return;
+      if (micResetTimer) { clearTimeout(micResetTimer); micResetTimer = null; }
       if (/^(clear|reset|blank|empty|start over|from scratch)\.?$/i.test(text)) {
         resetToBlank(true);
         inp.value = '';
         setMicState('applied', 'Cleared', 'Blank canvas ready');
-        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold or Tap · M'); }, 1800);
+        scheduleMicReset(1800);
         return;
       }
       await ensureAudioStarted();
@@ -3424,21 +3508,22 @@ engine.setDrums(${JSON.stringify(p.drums)});`;
           const { patch, latencyMs } = await callGeminiHelium({ textInstruction: text });
           liveTranscriptDraft = '';
           applyPatchLive(patch, 'Gemini Helium', true);
-          setMicState('applied', 'Updated', `${latencyMs}ms · Live swap`);
+          setMicState('applied', patch?.action === 'studio.reset' ? 'Cleared' : 'Updated', `${latencyMs}ms · Live swap`);
+          if (patch?.action !== 'studio.reset' && !isPlaying) await togglePlayback();
         } else {
           liveTranscriptDraft = '';
           applyPatchLive(localInterpretText(text), 'Local Preview', true);
           setMicState('applied', 'Updated', 'Local preview');
+          if (!isPlaying) await togglePlayback();
         }
         inp.value = '';
-        if (!isPlaying) await togglePlayback();
       } catch (err) {
         liveTranscriptDraft = '';
         pushVoiceEvent(err.message || 'Prompt request failed', 'error.api');
         setMicState('idle', 'Listen', 'Error — see JSON');
       } finally {
         micBusy = false;
-        setTimeout(() => { if (!recorder.active && !micBusy) setMicState('idle', 'Listen', 'Hold or Tap · M'); }, 2200);
+        scheduleMicReset(2200);
       }
     });
 
